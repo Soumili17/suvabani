@@ -1,4 +1,4 @@
-const slides = document.querySelectorAll('.slide');
+const slides = document.querySelectorAll('.slider .slide');
 let current = 0;
 
 function nextSlide() {
