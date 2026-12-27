@@ -164,11 +164,11 @@ input:focus, textarea:focus {
     @endphp
     <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
         <div>
-            <a href="{{ route('campaigns.show', $campaign->slug) }}" class="text-decoration-none small">&larr; Campaign details</a>
+            <a href="{{ route('campaigns.index', ['campaign' => $campaign->slug]) }}" class="text-decoration-none small">&larr; Campaign details</a>
             <h1 class="h3 mb-0 mt-1 text-primary">{{ $campaign->title }}</h1>
         </div>
         <button type="button" class="btn btn-outline-primary btn-sm share-button" data-campaign-share
-                data-share-url="{{ route('campaigns.show', $campaign->slug) }}"
+                data-share-url="{{ route('campaigns.index', ['campaign' => $campaign->slug]) }}"
                 data-share-title="{{ $campaign->title }}"
                 data-share-beneficiary="{{ $campaign->beneficiary_name }}"
                 data-share-location="{{ $campaign->location }}"

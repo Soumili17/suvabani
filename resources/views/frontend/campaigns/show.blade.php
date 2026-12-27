@@ -1,52 +1,62 @@
 @extends('frontend.layouts.app')
 
-@section('title', $campaign->title . ' | SUVABANI FOUNDATION')
+@section('title', $campaign ? $campaign->title . ' | SUVABANI FOUNDATION' : 'Campaigns | SUVABANI FOUNDATION')
 @php
-    $campaignMetaDescription = \Illuminate\Support\Str::limit(
-        trim(strip_tags($campaign->short_description ?: ($campaign->description ?: ($campaign->story ?: 'Support this campaign with SUVABANI FOUNDATION.')))),
-        200
-    );
-    $campaignFeaturedImage = $campaign->publicMediaPath($campaign->cover_media_path)
-        ?: $campaign->media
-            ->where('media_type', 'image')
-            ->map(fn ($media) => $campaign->publicMediaPath($media->file_path))
-            ->filter()
-            ->first();
-    $campaignCanonicalUrl = secure_url(route('campaigns.show', $campaign->slug, false));
-    $campaignSocialImage = $campaignFeaturedImage
-        ? secure_asset('storage/' . $campaignFeaturedImage)
-        : secure_asset('assests/images/formlogo.png');
-    $campaignSocialImagePath = $campaignFeaturedImage
-        ? \Illuminate\Support\Facades\Storage::disk('public')->path($campaignFeaturedImage)
-        : public_path('assests/images/formlogo.png');
-    $campaignSocialImageDetails = @getimagesize($campaignSocialImagePath);
-    if (!$campaignSocialImageDetails && $campaignFeaturedImage) {
-        $campaignSocialImage = secure_asset('assests/images/formlogo.png');
-        $campaignSocialImageDetails = @getimagesize(public_path('assests/images/formlogo.png'));
+    $campaignMetaDescription = $campaign
+        ? \Illuminate\Support\Str::limit(
+            trim(strip_tags($campaign->short_description ?: ($campaign->description ?: ($campaign->story ?: 'Support this campaign with SUVABANI FOUNDATION.')))),
+            200
+        )
+        : 'Discover campaigns and support community projects with SUVABANI FOUNDATION.';
+    $campaignCanonicalUrl = $campaign
+        ? secure_url(route('campaigns.index', ['campaign' => $campaign->slug], false))
+        : secure_url(route('campaigns.index', [], false));
+    $campaignSocialImageDetails = null;
+    $campaignVideoEmbedUrl = null;
+    if ($campaign) {
+        $campaignFeaturedImage = $campaign->publicMediaPath($campaign->cover_media_path)
+            ?: $campaign->media
+                ->where('media_type', 'image')
+                ->map(fn ($media) => $campaign->publicMediaPath($media->file_path))
+                ->filter()
+                ->first();
+        $campaignSocialImage = $campaignFeaturedImage
+            ? secure_asset('storage/' . $campaignFeaturedImage)
+            : secure_asset('assests/images/formlogo.png');
+        $campaignSocialImagePath = $campaignFeaturedImage
+            ? \Illuminate\Support\Facades\Storage::disk('public')->path($campaignFeaturedImage)
+            : public_path('assests/images/formlogo.png');
+        $campaignSocialImageDetails = @getimagesize($campaignSocialImagePath);
+        if (!$campaignSocialImageDetails && $campaignFeaturedImage) {
+            $campaignSocialImage = secure_asset('assests/images/formlogo.png');
+            $campaignSocialImageDetails = @getimagesize(public_path('assests/images/formlogo.png'));
+        }
+        $campaignSocialImageType = $campaignSocialImageDetails['mime'] ?? 'image/png';
+        $campaignVideoEmbedUrl = \App\Models\Campaign::videoEmbedUrlFor($campaign->video_url);
     }
-    $campaignSocialImageType = $campaignSocialImageDetails['mime'] ?? 'image/png';
-    $campaignVideoEmbedUrl = \App\Models\Campaign::videoEmbedUrlFor($campaign->video_url);
 @endphp
 @section('meta_description', $campaignMetaDescription)
 @section('canonical_url', $campaignCanonicalUrl)
 @push('meta')
-    <meta property="og:title" content="{{ $campaign->title }}">
-    <meta property="og:description" content="{{ $campaignMetaDescription }}">
-    <meta property="og:image" content="{{ $campaignSocialImage }}">
-    <meta property="og:image:secure_url" content="{{ $campaignSocialImage }}">
-    <meta property="og:image:type" content="{{ $campaignSocialImageType }}">
-    @if($campaignSocialImageDetails)
-        <meta property="og:image:width" content="{{ $campaignSocialImageDetails[0] }}">
-        <meta property="og:image:height" content="{{ $campaignSocialImageDetails[1] }}">
+    @if($campaign)
+        <meta property="og:title" content="{{ $campaign->title }}">
+        <meta property="og:description" content="{{ $campaignMetaDescription }}">
+        <meta property="og:image" content="{{ $campaignSocialImage }}">
+        <meta property="og:image:secure_url" content="{{ $campaignSocialImage }}">
+        <meta property="og:image:type" content="{{ $campaignSocialImageType }}">
+        @if($campaignSocialImageDetails)
+            <meta property="og:image:width" content="{{ $campaignSocialImageDetails[0] }}">
+            <meta property="og:image:height" content="{{ $campaignSocialImageDetails[1] }}">
+        @endif
+        <meta property="og:image:alt" content="{{ $campaign->title }}">
+        <meta property="og:url" content="{{ $campaignCanonicalUrl }}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="SUVABANI FOUNDATION">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $campaign->title }}">
+        <meta name="twitter:description" content="{{ $campaignMetaDescription }}">
+        <meta name="twitter:image" content="{{ $campaignSocialImage }}">
     @endif
-    <meta property="og:image:alt" content="{{ $campaign->title }}">
-    <meta property="og:url" content="{{ $campaignCanonicalUrl }}">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="SUVABANI FOUNDATION">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $campaign->title }}">
-    <meta name="twitter:description" content="{{ $campaignMetaDescription }}">
-    <meta name="twitter:image" content="{{ $campaignSocialImage }}">
 @endpush
 
 @push('styles')
@@ -59,7 +69,7 @@
     .campaign-media-carousel,
     .campaign-media-carousel img { height:clamp(240px, 42vw, 460px); }
     .campaign-media-carousel { border-radius:16px; overflow:hidden; background:#eaf2fb; }
-    .campaign-media-carousel img { width:100%; object-fit:cover; }
+    .campaign-media-carousel img { width:100%; object-fit:contain; background:#eaf2fb; }
     .campaign-media-carousel video { width:100%; height:100%; object-fit:contain; background:#102b46; }
     .campaign-media-thumbnails { display:flex; gap:8px; overflow-x:auto; padding:2px 0 4px; }
     .campaign-media-thumbnail { flex:0 0 78px; height:56px; padding:0; border:2px solid transparent; border-radius:8px; overflow:hidden; background:#eaf2fb; }
@@ -77,6 +87,15 @@
     .fundraiser-sidebar .campaign-share-action:hover,
     .fundraiser-sidebar .campaign-share-action:focus { color:#fff; }
     .fundraiser-page h1 { font-weight:800; letter-spacing:-.02em; }
+    .campaigns-page { padding:48px 0 64px; }
+    .campaigns-heading { margin-bottom:32px; text-align:center; }
+    .campaigns-heading h1 { color:#003f88; font-weight:700; }
+    .campaign-card { height:100%; overflow:hidden; border:0; border-radius:14px; box-shadow:0 6px 22px rgba(0,43,92,.1); }
+    .campaign-card img { width:100%; height:220px; object-fit:cover; }
+    .campaign-card .card-body { display:flex; flex-direction:column; align-items:flex-start; }
+    .campaign-card h2 { color:#003f88; font-size:1.25rem; }
+    .campaign-card .btn { margin-top:auto; background:#003f88; border-color:#003f88; }
+    .campaign-empty { padding:48px 24px; border-radius:14px; background:#fff; text-align:center; }
     @media (max-width:767px) { .fundraiser-cover { height:240px; } .fundraiser-sidebar { position:static; } }
 </style>
 @endpush
@@ -84,11 +103,12 @@
 @section('content')
 <main class="fundraiser-page">
     <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <a href="{{ route('campaigns.index') }}" class="text-decoration-none">&larr; All campaigns</a>
-        </div>
+        @if($campaign)
+            <div class="d-flex justify-content-between align-items-center mb-3" id="campaign-detail">
+                <a href="{{ route('campaigns.index') }}#campaign-list" class="text-decoration-none">&larr; All campaigns</a>
+            </div>
 
-        <div class="row g-4">
+            <div class="row g-4">
             <div class="col-lg-8">
                 <article class="fundraiser-card p-3 p-md-4">
                     @php
@@ -244,8 +264,10 @@
             </div>
 
             <div class="col-lg-4">
-                @php($raised = $campaign->totalDonations())
-                @php($progress = $campaign->progressPercentage())
+                @php
+                    $raised = $campaign->totalDonations();
+                    $progress = $campaign->progressPercentage();
+                @endphp
                 <aside class="fundraiser-card fundraiser-sidebar p-4">
                     <div class="d-flex justify-content-between align-items-end">
                         <div><div class="h3 mb-0 text-primary">₹{{ number_format($raised / 100, 0) }}</div><small class="text-muted">raised</small></div>
@@ -271,10 +293,67 @@
                     @endif
                 </aside>
             </div>
-        </div>
+            </div>
+        @endif
+
+        <section class="campaigns-page" id="campaign-list">
+            <header class="campaigns-heading">
+                <h1>{{ $campaign ? 'More campaigns' : 'Our Campaigns' }}</h1>
+                <p class="mb-0">See the initiatives making a difference in our community.</p>
+            </header>
+
+            @if($campaigns->isEmpty())
+                <div class="campaign-empty">
+                    <h2 class="h4">No campaigns are available right now</h2>
+                    <p class="mb-0">Please check back soon to see our latest initiatives.</p>
+                </div>
+            @else
+                <div class="row g-4">
+                    @foreach($campaigns as $listedCampaign)
+                        @php
+                            $coverPath = $listedCampaign->publicMediaPath($listedCampaign->cover_media_path)
+                                ?: $listedCampaign->media
+                                    ->map(fn ($media) => $listedCampaign->publicMediaPath($media->file_path))
+                                    ->filter()
+                                    ->first();
+                        @endphp
+                        <div class="col-md-6 col-lg-4">
+                            <article class="card campaign-card">
+                                <img src="{{ $coverPath ? asset('storage/'.$coverPath) : asset('assests/images/slide1.jpg') }}"
+                                     onerror="this.onerror=null;this.src='{{ asset('assests/images/slide1.jpg') }}';"
+                                     alt="{{ $listedCampaign->title }}" loading="lazy">
+                                <div class="card-body p-4">
+                                    @if($listedCampaign->category)
+                                        <p class="small text-uppercase text-secondary mb-2">{{ $listedCampaign->category->name }}</p>
+                                    @endif
+                                    <h2 class="card-title">{{ $listedCampaign->title }}</h2>
+                                    @if($listedCampaign->short_description)
+                                        <p class="card-text">{{ $listedCampaign->short_description }}</p>
+                                    @endif
+                                    @php
+                                        $raised = $listedCampaign->totalDonations();
+                                    @endphp
+                                    <div class="progress w-100 mb-2" style="height:8px;">
+                                        <div class="progress-bar bg-success" style="width:{{ $listedCampaign->progressPercentage() }}%"></div>
+                                    </div>
+                                    <p class="small text-secondary mb-3">
+                                        ₹{{ number_format($raised / 100, 0) }} raised of ₹{{ number_format($listedCampaign->goal_amount / 100, 0) }}
+                                        · {{ $listedCampaign->donorCount() }} supporters
+                                    </p>
+                                    <a class="btn btn-primary" href="{{ route('campaigns.index', ['campaign' => $listedCampaign->slug]) }}#campaign-detail">View campaign</a>
+                                </div>
+                            </article>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="mt-4">{{ $campaigns->links() }}</div>
+            @endif
+        </section>
     </div>
 </main>
-@include('frontend.partials.campaign-share')
+@if($campaign)
+    @include('frontend.partials.campaign-share')
+@endif
 @endsection
 
 @push('scripts')

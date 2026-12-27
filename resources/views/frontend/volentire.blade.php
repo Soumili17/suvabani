@@ -105,10 +105,15 @@
                         @error('pan_card') <small class="text-danger">{{ $message }}</small> @enderror
                     </div>
                     <div class="col-md-4">
-                        <label for="volunteerImage" class="form-label">Profile photograph <span class="text-danger">*</span></label>
-                        <input id="volunteerImage" type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/webp" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="volunteerImagePreview" required>
+                        <label class="form-label">Profile photograph <span class="text-danger">*</span></label>
+                        <label for="volunteerImage" class="form-label small d-block mb-1">Choose from gallery</label>
+                        <input id="volunteerImage" type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/webp" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="volunteerImagePreview" data-profile-photo-choice>
+                        <label for="volunteerImageCamera" class="form-label small d-block mt-2 mb-1">Take a photo</label>
+                        <input id="volunteerImageCamera" type="file" name="image_camera" class="form-control" accept="image/jpeg,image/png,image/webp" capture="environment" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="volunteerImagePreview" data-profile-photo-choice>
                         <img id="volunteerImagePreview" class="img-thumbnail mt-2 d-none" alt="Profile photo preview" style="max-height:160px;">
+                        <small class="form-text text-muted d-block">Choose either option; JPG, PNG or WEBP, up to 5 MB.</small>
                         @error('image') <small class="text-danger">{{ $message }}</small> @enderror
+                        @error('image_camera') <small class="text-danger">{{ $message }}</small> @enderror
                     </div>
                 </div>
                 <button type="submit" class="btn btn-primary mt-4 volunteer-glow">Submit Inquiry</button>
@@ -174,6 +179,11 @@ document.querySelectorAll('#volunteerInquiryPanel input[type="file"]').forEach(i
         input.setCustomValidity('');
         const file = input.files[0];
         const preview = document.getElementById(input.dataset.preview);
+        if (file && input.hasAttribute('data-profile-photo-choice')) {
+            document.querySelectorAll('[data-profile-photo-choice]').forEach(otherInput => {
+                if (otherInput !== input) otherInput.value = '';
+            });
+        }
         if (previewUrl) URL.revokeObjectURL(previewUrl);
 
         if (file && !input.dataset.acceptedTypes.split(',').includes(file.type)) {

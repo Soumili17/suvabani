@@ -28,6 +28,14 @@
     font-size: 20px;
     font-weight: bold;
 }
+.main-navbar .navbar-toggle {
+    display: none;
+    padding: 8px 12px;
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 6px;
+    background: transparent;
+    color: white;
+}
 .main-navbar nav {
     display: flex;
     align-items: center;
@@ -106,6 +114,10 @@
     to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 .notice-dropdown:hover .notice-dropdown-menu {
+    display: block;
+}
+.notice-dropdown:focus-within .notice-dropdown-menu,
+.notice-dropdown.is-open .notice-dropdown-menu {
     display: block;
 }
 .notice-dropdown-header {
@@ -191,29 +203,53 @@
 
 @media (max-width: 768px) {
     .main-navbar {
-        flex-direction: column;
-        align-items: center;
+        justify-content: space-between;
         padding: 15px;
     }
     .main-navbar .logo-box {
-        margin-bottom: 10px;
+        margin-right: 12px;
+    }
+    .main-navbar .navbar-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
     .main-navbar nav {
-        justify-content: center;
-        flex-wrap: wrap;
+        display: none;
+        flex-basis: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 12px;
+    }
+    .main-navbar nav.is-open {
+        display: flex;
+    }
+    .main-navbar nav {
+        gap: 4px;
     }
     .main-navbar nav a {
-        margin: 8px;
+        margin: 0;
+        padding: 8px 4px;
         font-size: 14px;
     }
     .main-navbar .btn-nav {
         display: inline-block;
-        margin-top: 5px;
+        align-self: flex-start;
+        margin-top: 4px;
+        padding: 8px 16px;
     }
     .notice-dropdown-menu {
-        left: 0;
-        transform: translateX(0);
-        min-width: 260px;
+        position: static;
+        transform: none;
+        min-width: 0;
+        width: 100%;
+    }
+    .notice-dropdown:hover .notice-dropdown-menu {
+        display: none;
+    }
+    .notice-dropdown:focus-within .notice-dropdown-menu,
+    .notice-dropdown.is-open .notice-dropdown-menu {
+        display: block;
     }
 }
 </style>
@@ -226,19 +262,24 @@
         <div class="logo">SUVABANI FOUNDATION</div>
     </div>
 
-    <nav>
+    <button type="button" class="navbar-toggle" id="mainNavbarToggle"
+            aria-controls="mainNavbarLinks" aria-expanded="false" aria-label="Toggle navigation">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
+    <nav id="mainNavbarLinks" aria-label="Main navigation">
         <a href="{{ route('home') }}">Home</a>
         <a href="{{ route('home') }}#about">About</a>
         <a href="{{ route('contact') }}">Contact</a>
-        <a href="/volunteers">Volunteer</a>
+        <a href="{{ route('volunteers') }}">Volunteer</a>
         <a href="{{ route('gallery') }}">Gallery</a>
+        <a href="{{ route('campaigns.index') }}">Campaigns</a>
 
         {{-- Notices Dropdown --}}
         @if(request()->routeIs('home'))
             <a href="{{ route('home') }}#notices">Notices</a>
         @else
             <div class="notice-dropdown">
-                <button class="notice-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
+                <button type="button" class="notice-dropdown-toggle" aria-haspopup="true" aria-expanded="false">
                     <i class="fas fa-bell"></i>&nbsp;Notices
                     <span class="caret">&#9660;</span>
                 </button>
@@ -291,3 +332,42 @@
         <a href="{{ route('join') }}" class="btn-nav join-btn-nav">Join Us</a>
     </nav>
 </header>
+
+@push('scripts')
+<script>
+const navbarToggle = document.getElementById('mainNavbarToggle');
+const navbarLinks = document.getElementById('mainNavbarLinks');
+
+navbarToggle?.addEventListener('click', () => {
+    const isExpanded = navbarToggle.getAttribute('aria-expanded') === 'true';
+    navbarToggle.setAttribute('aria-expanded', String(!isExpanded));
+    navbarLinks.classList.toggle('is-open', !isExpanded);
+});
+
+document.querySelectorAll('.notice-dropdown-toggle').forEach(toggle => {
+    toggle.addEventListener('click', () => {
+        const dropdown = toggle.closest('.notice-dropdown');
+        const isOpen = dropdown.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+});
+
+document.addEventListener('click', event => {
+    document.querySelectorAll('.notice-dropdown.is-open').forEach(dropdown => {
+        if (!dropdown.contains(event.target)) {
+            dropdown.classList.remove('is-open');
+            dropdown.querySelector('.notice-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+        }
+    });
+});
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        document.querySelectorAll('.notice-dropdown.is-open').forEach(dropdown => {
+            dropdown.classList.remove('is-open');
+            dropdown.querySelector('.notice-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+        });
+    }
+});
+</script>
+@endpush

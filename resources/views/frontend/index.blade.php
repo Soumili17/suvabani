@@ -410,9 +410,14 @@
                                          class="w-100 h-100" 
                                          style="object-fit: contain; cursor: pointer; transition: transform 0.2s ease;" 
                                          title="Click to view full size"
+                                         role="button"
+                                         tabindex="0"
+                                         aria-label="View full-size image: {{ $item->title }}"
                                          onmouseover="this.style.transform='scale(1.03)'"
                                          onmouseout="this.style.transform='scale(1)'"
-                                         onclick="openGalleryLightbox('{{ asset('storage/'.$item->image) }}', '{{ addslashes($item->title) }}')">
+                                         data-home-gallery-image
+                                         data-image-src="{{ asset('storage/'.$item->image) }}"
+                                         data-image-title="{{ $item->title }}">
                                 @elseif($item->type === 'youtube' && $item->video_url)
                                     <div class="ratio ratio-16x9 w-100 h-100">
                                         <iframe src="{{ youtubeEmbedUrl($item->video_url) }}" allowfullscreen></iframe>
@@ -433,8 +438,8 @@
 </section>
 
 <!-- LIGHTBOX OVERLAY MODAL -->
-<div id="homeGalleryLightbox" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.92); z-index:99999; align-items:center; justify-content:center; flex-direction:column; padding:20px; box-sizing:border-box;" onclick="closeGalleryLightbox(event)">
-    <button style="position:absolute; top:20px; right:25px; color:#fff; font-size:32px; font-weight:bold; cursor:pointer; background:rgba(255,255,255,0.2); border:none; width:45px; height:45px; border-radius:50%; display:flex; align-items:center; justify-content:center; line-height:1;" onclick="closeGalleryLightbox(event)" title="Close">&times;</button>
+<div id="homeGalleryLightbox" role="dialog" aria-modal="true" aria-labelledby="homeLightboxTitle" aria-hidden="true" tabindex="-1" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.92); z-index:99999; align-items:center; justify-content:center; flex-direction:column; padding:20px; box-sizing:border-box;">
+    <button type="button" style="position:absolute; top:20px; right:25px; color:#fff; font-size:32px; font-weight:bold; cursor:pointer; background:rgba(255,255,255,0.2); border:none; width:45px; height:45px; border-radius:50%; display:flex; align-items:center; justify-content:center; line-height:1;" data-close-gallery-lightbox title="Close" aria-label="Close image">&times;</button>
     <img id="homeLightboxImg" style="max-width:90vw; max-height:82vh; object-fit:contain; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,0.8);" src="" alt="">
     <div id="homeLightboxTitle" style="color:#fff; margin-top:15px; font-size:18px; font-weight:500; text-align:center;"></div>
 </div>
@@ -444,33 +449,51 @@
 @push('scripts')
 <script src="{{ asset('assests/js/script.js') }}"></script>
 <script>
-function openGalleryLightbox(src, title) {
+let galleryLightboxTrigger = null;
+const galleryLightbox = document.getElementById('homeGalleryLightbox');
+
+function openGalleryLightbox(src, title, trigger) {
     const modal = document.getElementById('homeGalleryLightbox');
     const img = document.getElementById('homeLightboxImg');
     const titleEl = document.getElementById('homeLightboxTitle');
-    
+
+    galleryLightboxTrigger = trigger;
     img.src = src;
     img.alt = title || '';
     titleEl.textContent = title || '';
     modal.style.display = 'flex';
+    modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    modal.querySelector('[data-close-gallery-lightbox]').focus();
 }
 
-function closeGalleryLightbox(e) {
-    const modal = document.getElementById('homeGalleryLightbox');
-    if (e.target.id === 'homeGalleryLightbox' || e.target.tagName === 'BUTTON' || e.target.parentElement?.tagName === 'BUTTON') {
-        modal.style.display = 'none';
-        document.body.style.overflow = '';
-    }
+function closeGalleryLightbox() {
+    galleryLightbox.style.display = 'none';
+    galleryLightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    galleryLightboxTrigger?.focus();
 }
+
+document.querySelectorAll('[data-home-gallery-image]').forEach(image => {
+    const openImage = () => openGalleryLightbox(image.dataset.imageSrc, image.dataset.imageTitle, image);
+    image.addEventListener('click', openImage);
+    image.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openImage();
+        }
+    });
+});
+
+galleryLightbox.addEventListener('click', event => {
+    if (event.target === galleryLightbox || event.target.closest('[data-close-gallery-lightbox]')) {
+        closeGalleryLightbox();
+    }
+});
 
 document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        const modal = document.getElementById('homeGalleryLightbox');
-        if (modal && modal.style.display === 'flex') {
-            modal.style.display = 'none';
-            document.body.style.overflow = '';
-        }
+    if (e.key === 'Escape' && galleryLightbox.style.display === 'flex') {
+        closeGalleryLightbox();
     }
 });
 </script>

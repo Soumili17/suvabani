@@ -43,7 +43,7 @@
             @endphp
             <div class="col-md-6 col-lg-4">
                 <article class="card h-100 campaigns-home-card"
-                         data-campaign-url="{{ route('donate', ['campaign' => $campaign->slug]) }}"
+                         data-campaign-url="{{ route('campaigns.index', ['campaign' => $campaign->slug]) }}"
                          role="link" tabindex="0"
                          aria-label="Donate to campaign: {{ $campaign->title }}">
                     @if($imageCount)
@@ -89,7 +89,7 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center gap-2 mt-auto">
                             <button type="button" class="btn btn-outline-secondary btn-sm campaigns-home-share"
-                                    data-campaign-share data-share-url="{{ route('campaigns.show', $campaign->slug) }}"
+                                    data-campaign-share data-share-url="{{ route('campaigns.index', ['campaign' => $campaign->slug]) }}"
                                     data-share-title="{{ $campaign->title }}"
                                     data-share-beneficiary="{{ $campaign->beneficiary_name }}"
                                     data-share-location="{{ $campaign->location }}"

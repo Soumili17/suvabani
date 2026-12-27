@@ -42,7 +42,7 @@ class VolunteerInquiryTest extends TestCase
             'address' => 'Kolhapur',
             'pin_code' => '416001',
             'pan_card' => UploadedFile::fake()->create('pan.pdf', 100, 'application/pdf'),
-            'image' => UploadedFile::fake()->image('photo.jpg'),
+            'image' => $this->uploadedImage('photo.jpg'),
         ]);
 
         $response->assertRedirect(route('volunteers'));
@@ -62,10 +62,10 @@ class VolunteerInquiryTest extends TestCase
             'email' => 'volunteer@example.test',
             'address' => 'Kolhapur',
             'pin_code' => '416001',
-            'aadhar_front' => UploadedFile::fake()->image('front.jpg'),
-            'aadhar_back' => UploadedFile::fake()->image('back.jpg'),
+            'aadhar_front' => $this->uploadedImage('front.jpg'),
+            'aadhar_back' => $this->uploadedImage('back.jpg'),
             'pan_card' => UploadedFile::fake()->create('pan.pdf', 100, 'application/pdf'),
-            'image' => UploadedFile::fake()->image('photo.jpg'),
+            'image' => $this->uploadedImage('photo.jpg'),
         ])->assertRedirect(route('volunteers'));
 
         $inquiry = \App\Models\VolunteerInquiry::firstOrFail();
@@ -83,8 +83,9 @@ class VolunteerInquiryTest extends TestCase
             ->get(route('dashboard.volunteer_inquiries.document', [$inquiry->id, 'aadhar-front']))
             ->assertDownload();
 
-        $this->withSession(['admin_auth' => true])
+        $pdfResponse = $this->withSession(['admin_auth' => true])
             ->get(route('dashboard.volunteer_inquiries.download', $inquiry->id))
+            ->assertOk()
             ->assertDownload('volunteer-registration-' . $inquiry->id . '.pdf');
 
         $profilePhotoUrl = route('dashboard.volunteer_inquiries.profile_photo', $inquiry->id);
@@ -110,6 +111,27 @@ class VolunteerInquiryTest extends TestCase
             ->assertDontSee('Download profile photo', false);
     }
 
+    public function test_camera_capture_can_be_submitted_without_gallery_selection(): void
+    {
+        Storage::fake('local');
+
+        $this->post(route('volunteer_inquiries.store'), [
+            'name' => 'Camera Volunteer',
+            'mobile_no' => '9876543210',
+            'alt_mobile_no' => '9876543211',
+            'email' => 'camera@example.test',
+            'address' => 'Kolkatta',
+            'pin_code' => '700154',
+            'aadhar_front' => $this->uploadedImage('front.jpg'),
+            'aadhar_back' => $this->uploadedImage('back.jpg'),
+            'pan_card' => UploadedFile::fake()->create('pan.pdf', 100, 'application/pdf'),
+            'image_camera' => $this->uploadedImage('camera.jpg'),
+        ])->assertRedirect(route('volunteers'));
+
+        $inquiry = \App\Models\VolunteerInquiry::firstOrFail();
+        Storage::disk('local')->assertExists($inquiry->image_path);
+    }
+
     public function test_volunteer_admin_routes_require_admin_authentication(): void
     {
         $this->get(route('dashboard.volunteers'))
@@ -117,5 +139,13 @@ class VolunteerInquiryTest extends TestCase
 
         $this->get(route('dashboard.volunteer_inquiries'))
             ->assertRedirect(route('admin.login'));
+    }
+
+    private function uploadedImage(string $filename): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent(
+            $filename,
+            file_get_contents(public_path('assests/images/slide1.jpg'))
+        );
     }
 }

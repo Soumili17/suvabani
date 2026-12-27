@@ -130,7 +130,7 @@ class CampaignPageTest extends TestCase
         ]);
         $imageDimensions = getimagesize(public_path('assests/images/formlogo.png'));
 
-        $response = $this->get(route('campaigns.show', $campaign->slug));
+        $response = $this->get(route('campaigns.index', ['campaign' => $campaign->slug]));
 
         $response->assertOk()
             ->assertSee('<meta property="og:title" content="Help Trisha">', false)
@@ -141,7 +141,7 @@ class CampaignPageTest extends TestCase
             ->assertSee('<meta property="og:image:width" content="' . $imageDimensions[0] . '">', false)
             ->assertSee('<meta property="og:image:height" content="' . $imageDimensions[1] . '">', false)
             ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
-            ->assertSee('<link rel="canonical" href="https://localhost/campaigns/help-trisha">', false)
+            ->assertSee('<link rel="canonical" href="https://localhost/campaigns?campaign=help-trisha">', false)
             ->assertDontSee('<strong>treatment</strong>', false);
     }
 
@@ -155,7 +155,7 @@ class CampaignPageTest extends TestCase
             'visibility' => 'public',
         ]);
 
-        $response = $this->get(route('campaigns.show', $campaign->slug));
+        $response = $this->get(route('campaigns.index', ['campaign' => $campaign->slug]));
 
         $response->assertOk()
             ->assertSee(
@@ -211,7 +211,7 @@ class CampaignPageTest extends TestCase
         $campaign = Campaign::where('slug', 'campaign-with-video')->firstOrFail();
         $this->assertSame('https://youtu.be/dQw4w9WgXcQ', $campaign->video_url);
 
-        $this->get(route('campaigns.show', $campaign->slug))
+        $this->get(route('campaigns.index', ['campaign' => $campaign->slug]))
             ->assertOk()
             ->assertSee('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"', false)
             ->assertSee('sandbox="allow-scripts allow-same-origin allow-presentation"', false);
@@ -273,6 +273,26 @@ class CampaignPageTest extends TestCase
         $this->get('/campaigns/Donate/view')->assertNotFound();
     }
 
+    public function test_campaign_detail_links_redirect_to_the_single_campaign_page(): void
+    {
+        $campaign = Campaign::create([
+            'title' => 'A shared campaign page',
+            'slug' => 'shared-campaign-page',
+            'goal_amount' => 10000,
+            'status' => 'published',
+            'visibility' => 'public',
+        ]);
+
+        $this->get(route('campaigns.show', $campaign->slug))
+            ->assertRedirect(route('campaigns.index', ['campaign' => $campaign->slug]));
+
+        $this->get(route('campaigns.index', ['campaign' => $campaign->slug]))
+            ->assertOk()
+            ->assertSee('A shared campaign page')
+            ->assertSee('More campaigns')
+            ->assertSee('View campaign');
+    }
+
     public function test_existing_campaign_slugs_are_normalized_without_creating_duplicates(): void
     {
         $invalidSlugCampaign = Campaign::create([
@@ -317,6 +337,7 @@ class CampaignPageTest extends TestCase
             'cover_media_path' => 'storage/campaigns/trisha.jpg',
         ]);
 
+        $expectedCampaignUrl = route('campaigns.index', ['campaign' => $campaign->slug]);
         $expectedDonateUrl = route('donate', ['campaign' => $campaign->slug]);
         $this->assertSame('/donate?campaign=%2FDonate%2Fview', route('donate', ['campaign' => $campaign->slug], false));
         Campaign::create([
@@ -330,10 +351,10 @@ class CampaignPageTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('data-campaign-url="' . $expectedDonateUrl . '"', false)
+            ->assertSee('data-campaign-url="' . $expectedCampaignUrl . '"', false)
             ->assertSee('src="' . asset('storage/campaigns/trisha.jpg') . '"', false)
             ->assertSee('src="' . asset('assests/images/slide1.jpg') . '"', false)
-            ->assertSee('data-campaign-url="' . route('donate', ['campaign' => 'another-cause']) . '"', false);
+            ->assertSee('data-campaign-url="' . route('campaigns.index', ['campaign' => 'another-cause']) . '"', false);
 
         $this->get($expectedDonateUrl)
             ->assertOk()

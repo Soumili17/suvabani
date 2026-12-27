@@ -2,8 +2,8 @@
 
 @section('content')
 <style>
-    .inquiry-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-    .inquiry-table th, .inquiry-table td { border: 1px solid #ddd; padding: 10px; text-align: left; vertical-align: top; }
+    .inquiry-table { width: 100%; min-width: 980px; table-layout: fixed; border-collapse: collapse; margin-top: 20px; }
+    .inquiry-table th, .inquiry-table td { border: 1px solid #ddd; padding: 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
     .inquiry-table th { background: #0f9d94; color: white; }
     .inquiry-table a { color: #006f68; }
     .inquiry-table a.btn-action,
@@ -13,6 +13,8 @@
     .inquiry-table a.btn-action:focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
     .inquiry-photo { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; }
     .btn-danger { background: #dc3545; color: white; border: 0; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+    .inquiry-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; min-width: 145px; }
+    .inquiry-actions form { margin: 0; }
 </style>
 
 <h2>Volunteer Inquiries</h2>
@@ -31,13 +33,13 @@
         <table class="inquiry-table">
             <thead>
                 <tr>
-                    <th>Image</th>
-                    <th>Applicant</th>
-                    <th>Contact</th>
-                    <th>Address</th>
-                    <th>Documents</th>
-                    <th>Date</th>
-                    <th>Action</th>
+                    <th style="width:80px;">Image</th>
+                    <th style="width:150px;">Applicant</th>
+                    <th style="width:190px;">Contact</th>
+                    <th style="width:200px;">Address</th>
+                    <th style="width:150px;">Documents</th>
+                    <th style="width:100px;">Date</th>
+                    <th style="width:170px;">Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -63,7 +65,7 @@
                             <a href="{{ route('dashboard.volunteer_inquiries.document', [$inquiry->id, 'pan']) }}">PAN</a>
                         </td>
                         <td>{{ $inquiry->created_at->format('d-m-Y') }}</td>
-                        <td>
+                        <td class="inquiry-actions">
                             @if($inquiry->profilePhotoDisk())
                                 <a class="btn-action" href="{{ route('dashboard.volunteer_inquiries.profile_photo', $inquiry->id) }}">Download profile photo</a>
                             @endif
