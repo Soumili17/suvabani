@@ -161,6 +161,15 @@ input:focus, textarea:focus {
         foreach ($campaign->media as $media) {
             $mediaItems->push($media);
         }
+        $campaignShareImagePath = $campaign->publicMediaPath($campaign->cover_media_path)
+            ?: $campaign->media
+                ->where('media_type', 'image')
+                ->map(fn ($media) => $campaign->publicMediaPath($media->file_path))
+                ->filter()
+                ->first();
+        $campaignShareImage = $campaignShareImagePath
+            ? secure_asset('storage/'.$campaignShareImagePath)
+            : secure_asset('assests/images/formlogo.png');
     @endphp
     <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
         <div>
@@ -173,6 +182,7 @@ input:focus, textarea:focus {
                 data-share-beneficiary="{{ $campaign->beneficiary_name }}"
                 data-share-location="{{ $campaign->location }}"
                 data-share-description="{{ \Illuminate\Support\Str::limit(trim(strip_tags($campaign->short_description ?: ($campaign->description ?: ($campaign->story ?? '')))), 280) }}"
+                data-share-image="{{ $campaignShareImage }}"
                 data-share-goal="{{ number_format($campaign->goal_amount / 100, 0) }}">
             <i class="fas fa-share-alt me-1"></i> Share
         </button>

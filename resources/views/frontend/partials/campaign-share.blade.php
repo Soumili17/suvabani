@@ -7,6 +7,12 @@
             </div>
             <div class="modal-body">
                 <p id="campaignSharePreview" class="small text-muted mb-2"></p>
+                <div id="campaignShareImageContainer" class="mb-3" hidden>
+                    <img id="campaignShareImage" class="img-fluid rounded border" alt="" style="max-height:220px;object-fit:contain;">
+                    <a id="campaignShareImageDownload" class="btn btn-sm btn-outline-secondary d-block mt-2" download="campaign-image">
+                        Download campaign image
+                    </a>
+                </div>
                 <label for="campaignShareUrl" class="form-label">Campaign link</label>
                 <div class="input-group">
                     <input id="campaignShareUrl" class="form-control" readonly>
@@ -38,14 +44,27 @@
     const whatsappLink = document.getElementById('campaignWhatsAppShare');
     const facebookLink = document.getElementById('campaignFacebookShare');
     const feedback = document.getElementById('campaignCopyShareFeedback');
+    const imageContainer = document.getElementById('campaignShareImageContainer');
+    const imagePreview = document.getElementById('campaignShareImage');
+    const imageDownload = document.getElementById('campaignShareImageDownload');
 
-    const showFallback = (title, message, url) => {
+    const showFallback = (title, message, url, imageUrl) => {
         const fullMessage = `${message}\n\n${url}`;
         document.getElementById('campaignSharePreview').textContent = title;
         urlInput.value = url;
         messageInput.value = fullMessage;
         whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(fullMessage)}`;
         facebookLink.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
+        imageContainer.hidden = !imageUrl;
+        if (imageUrl) {
+            imagePreview.src = imageUrl;
+            imagePreview.alt = `${title} campaign`;
+            imageDownload.href = imageUrl;
+        } else {
+            imagePreview.removeAttribute('src');
+            imagePreview.alt = '';
+            imageDownload.removeAttribute('href');
+        }
         feedback.textContent = '';
         bootstrap.Modal.getOrCreateInstance(modalElement).show();
     };
@@ -59,6 +78,7 @@
 
         const title = button.dataset.shareTitle || document.title;
         const url = button.dataset.shareUrl || window.location.href;
+        const imageUrl = button.dataset.shareImage || '';
         const description = button.dataset.shareDescription || 'Your support can help us make a positive impact.';
         const message = [
             'Help SUVABANI FOUNDATION make a difference!',
@@ -70,7 +90,35 @@
 
         if (typeof navigator.share === 'function') {
             try {
-                await navigator.share({ title, text: message, url });
+                const shareData = { title, text: message, url };
+                if (imageUrl && typeof File === 'function' && typeof navigator.canShare === 'function') {
+                    try {
+                        const response = await fetch(imageUrl, { credentials: 'same-origin' });
+                        if (!response.ok) {
+                            throw new Error(`Campaign image request failed with status ${response.status}.`);
+                        }
+
+                        const imageBlob = await response.blob();
+                        const imageType = imageBlob.type.split(';')[0].toLowerCase();
+                        const imageExtension = {
+                            'image/jpeg': 'jpg',
+                            'image/png': 'png',
+                            'image/webp': 'webp',
+                        }[imageType];
+                        if (!imageExtension) {
+                            throw new Error(`Unsupported campaign image type: ${imageType || 'unknown'}.`);
+                        }
+
+                        const imageFile = new File([imageBlob], `campaign-image.${imageExtension}`, { type: imageType });
+                        if (navigator.canShare({ files: [imageFile] })) {
+                            shareData.files = [imageFile];
+                        }
+                    } catch (error) {
+                        console.warn('Campaign image could not be attached to the share.', error);
+                    }
+                }
+
+                await navigator.share(shareData);
                 return;
             } catch (error) {
                 if (error && error.name === 'AbortError') return;
@@ -78,7 +126,7 @@
             }
         }
 
-        showFallback(title, message, url);
+        showFallback(title, message, url, imageUrl);
     });
 
     const copyText = async input => {

@@ -283,6 +283,7 @@
                             data-share-beneficiary="{{ $campaign->beneficiary_name }}"
                             data-share-location="{{ $campaign->location }}"
                             data-share-description="{{ \Illuminate\Support\Str::limit(trim(strip_tags($campaign->short_description ?: ($campaign->description ?: ($campaign->story ?? '')))), 280) }}"
+                            data-share-image="{{ $campaignSocialImage }}"
                             data-share-goal="{{ number_format($campaign->goal_amount / 100, 0) }}"
                             data-share-url="{{ $campaignCanonicalUrl }}">
                         <i class="fas fa-share-alt me-1"></i> Share campaign

@@ -142,6 +142,7 @@ class CampaignPageTest extends TestCase
             ->assertSee('<meta property="og:image:height" content="' . $imageDimensions[1] . '">', false)
             ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
             ->assertSee('<link rel="canonical" href="https://localhost/campaigns?campaign=help-trisha">', false)
+            ->assertSee('data-share-image="https://localhost/storage/campaigns/trisha.jpg"', false)
             ->assertDontSee('<strong>treatment</strong>', false);
     }
 
@@ -263,6 +264,12 @@ class CampaignPageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('src="' . asset('storage/campaigns/first-cause.jpg') . '"', false)
+            ->assertSee('data-share-image="' . secure_asset('storage/campaigns/first-cause.jpg') . '"', false)
+            ->assertSee('data-bs-ride="false"', false)
+            ->assertSee('data-bs-interval="false"', false)
+            ->assertSee('data-bs-keyboard="false"', false)
+            ->assertSee('data-bs-touch="false"', false)
+            ->assertDontSee('data-bs-slide-to=', false)
             ->assertSee('carousel-item h-100 active', false)
             ->assertSee('loading="eager" fetchpriority="high"', false);
     }

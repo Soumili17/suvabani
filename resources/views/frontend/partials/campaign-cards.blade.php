@@ -40,6 +40,13 @@
                     ->filter(fn ($media) => $campaign->publicMediaPath($media->file_path))
                     ->values();
                 $imageCount = $campaignImages->count() + ($coverPath ? 1 : 0);
+                $shareImagePath = $coverPath ?: $campaignImages
+                    ->map(fn ($media) => $campaign->publicMediaPath($media->file_path))
+                    ->filter()
+                    ->first();
+                $shareImageUrl = $shareImagePath
+                    ? secure_asset('storage/'.$shareImagePath)
+                    : secure_asset('assests/images/formlogo.png');
             @endphp
             <div class="col-md-6 col-lg-4">
                 <article class="card h-100 campaigns-home-card"
@@ -47,18 +54,9 @@
                          role="link" tabindex="0"
                          aria-label="Donate to campaign: {{ $campaign->title }}">
                     @if($imageCount)
-                        <div id="campaignCarousel{{ $campaign->id }}" class="carousel slide campaigns-home-media position-relative" data-bs-interval="false">
+                        <div id="campaignCarousel{{ $campaign->id }}" class="carousel slide campaigns-home-media position-relative"
+                             data-bs-ride="false" data-bs-interval="false" data-bs-keyboard="false" data-bs-touch="false">
                             <span class="campaigns-home-badge">Tax Benefit</span>
-                            @if($imageCount > 1)
-                                <div class="carousel-indicators">
-                                    @if($coverPath)
-                                        <button type="button" data-bs-target="#campaignCarousel{{ $campaign->id }}" data-bs-slide-to="0" class="active" aria-label="Slide 1"></button>
-                                    @endif
-                                    @foreach($campaignImages as $media)
-                                        <button type="button" data-bs-target="#campaignCarousel{{ $campaign->id }}" data-bs-slide-to="{{ $loop->index + ($coverPath ? 1 : 0) }}" class="{{ !$coverPath && $loop->first ? 'active' : '' }}" aria-label="Slide {{ $loop->iteration + ($coverPath ? 1 : 0) }}"></button>
-                                    @endforeach
-                                </div>
-                            @endif
                             <div class="carousel-inner h-100">
                                 @if($coverPath)
                                     <div class="carousel-item active h-100"><img src="{{ asset('storage/'.$coverPath) }}" onerror="this.onerror=null;this.src='{{ asset('assests/images/slide1.jpg') }}';" alt="{{ $campaign->title }}" loading="eager" fetchpriority="{{ $loop->first ? 'high' : 'auto' }}"></div>
@@ -94,6 +92,7 @@
                                     data-share-beneficiary="{{ $campaign->beneficiary_name }}"
                                     data-share-location="{{ $campaign->location }}"
                                     data-share-description="{{ \Illuminate\Support\Str::limit(trim(strip_tags($campaign->short_description ?: ($campaign->description ?: ($campaign->story ?? '')))), 280) }}"
+                                    data-share-image="{{ $shareImageUrl }}"
                                     data-share-goal="{{ number_format($campaign->goal_amount / 100, 0) }}">
                                 <i class="fas fa-share-alt me-1"></i>Share
                             </button>
