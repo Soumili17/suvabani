@@ -68,13 +68,32 @@
     .fundraiser-progress { height:10px; }
     .campaign-media-carousel,
     .campaign-media-carousel img { height:clamp(300px, 52vw, 560px); }
-    .campaign-media-carousel { border-radius:16px; overflow:hidden; background:#eaf2fb; }
-    .campaign-media-carousel img { width:100%; object-fit:cover; background:#eaf2fb; }
+    .campaign-media-carousel { border-radius:16px; overflow:hidden; background:#dce8f4; }
+    .campaign-media-carousel img { width:100%; object-fit:cover; background:#dce8f4; }
     .campaign-media-carousel video { width:100%; height:100%; object-fit:contain; background:#102b46; }
     .campaign-media-carousel iframe { width:100%; height:100%; border:0; background:#102b46; }
+    .campaign-media-carousel .carousel-indicators [data-bs-target] {
+        width:26px;
+        height:5px;
+        background-color:#003f88;
+        opacity:.65;
+    }
+    .campaign-media-carousel .carousel-indicators .active { opacity:1; }
+    .campaign-media-carousel .carousel-control-prev,
+    .campaign-media-carousel .carousel-control-next {
+        top:50%;
+        bottom:auto;
+        width:52px;
+        height:52px;
+        margin:0 12px;
+        transform:translateY(-50%);
+        border-radius:50%;
+        background:rgba(0,43,92,.86);
+        opacity:1;
+    }
     .campaign-media-thumbnails { display:flex; gap:8px; overflow-x:auto; padding:2px 0 4px; }
-    .campaign-media-thumbnail { flex:0 0 78px; height:56px; padding:0; border:2px solid transparent; border-radius:8px; overflow:hidden; background:#eaf2fb; }
-    .campaign-media-thumbnail.active { border-color:#003f88; }
+    .campaign-media-thumbnail { flex:0 0 100px; height:72px; padding:0; border:2px solid #c8d8e9; border-radius:8px; overflow:hidden; background:#dce8f4; }
+    .campaign-media-thumbnail.active { border:3px solid #003f88; }
     .campaign-media-thumbnail img { width:100%; height:100%; object-fit:cover; }
     .campaign-media-thumbnail video { width:100%; height:100%; object-fit:cover; pointer-events:none; }
     .campaign-media-thumbnail .video-icon { position:absolute; inset:0; display:grid; place-items:center; color:#fff; background:rgba(0,43,92,.35); }
