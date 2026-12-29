@@ -19,24 +19,33 @@ class VolunteerInquiryController extends Controller
             'email' => 'required|email|max:255',
             'address' => 'required|string|max:1000',
             'pin_code' => 'required|digits:6',
-            'aadhar_front' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'aadhar_back' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'pan_card' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'aadhar_front' => 'required_without:aadhar_front_camera|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'aadhar_front_camera' => 'required_without:aadhar_front|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'aadhar_back' => 'required_without:aadhar_back_camera|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'aadhar_back_camera' => 'required_without:aadhar_back|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'pan_card' => 'required_without:pan_card_camera|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'pan_card_camera' => 'required_without:pan_card|image|mimes:jpg,jpeg,png,webp|max:5120',
             'image' => 'required_without:image_camera|image|mimes:jpg,jpeg,png,webp|max:5120',
             'image_camera' => 'required_without:image|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
-        $validated['aadhar_front_path'] = $request->file('aadhar_front')->store('volunteer-inquiries/aadhar');
-        $validated['aadhar_back_path'] = $request->file('aadhar_back')->store('volunteer-inquiries/aadhar');
+        $validated['aadhar_front_path'] = ($request->file('aadhar_front') ?: $request->file('aadhar_front_camera'))
+            ->store('volunteer-inquiries/aadhar');
+        $validated['aadhar_back_path'] = ($request->file('aadhar_back') ?: $request->file('aadhar_back_camera'))
+            ->store('volunteer-inquiries/aadhar');
         $validated['aadhar_card_path'] = $validated['aadhar_front_path'];
-        $validated['pan_card_path'] = $request->file('pan_card')->store('volunteer-inquiries/pan');
+        $validated['pan_card_path'] = ($request->file('pan_card') ?: $request->file('pan_card_camera'))
+            ->store('volunteer-inquiries/pan');
         $profilePhoto = $request->file('image') ?: $request->file('image_camera');
         $validated['image_path'] = $profilePhoto->store('volunteer-inquiries/images');
 
         unset(
             $validated['aadhar_front'],
+            $validated['aadhar_front_camera'],
             $validated['aadhar_back'],
+            $validated['aadhar_back_camera'],
             $validated['pan_card'],
+            $validated['pan_card_camera'],
             $validated['image'],
             $validated['image_camera']
         );

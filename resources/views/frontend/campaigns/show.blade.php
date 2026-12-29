@@ -67,10 +67,11 @@
     .fundraiser-sidebar { position:sticky; top:20px; }
     .fundraiser-progress { height:10px; }
     .campaign-media-carousel,
-    .campaign-media-carousel img { height:clamp(240px, 42vw, 460px); }
+    .campaign-media-carousel img { height:clamp(300px, 52vw, 560px); }
     .campaign-media-carousel { border-radius:16px; overflow:hidden; background:#eaf2fb; }
-    .campaign-media-carousel img { width:100%; object-fit:contain; background:#eaf2fb; }
+    .campaign-media-carousel img { width:100%; object-fit:cover; background:#eaf2fb; }
     .campaign-media-carousel video { width:100%; height:100%; object-fit:contain; background:#102b46; }
+    .campaign-media-carousel iframe { width:100%; height:100%; border:0; background:#102b46; }
     .campaign-media-thumbnails { display:flex; gap:8px; overflow-x:auto; padding:2px 0 4px; }
     .campaign-media-thumbnail { flex:0 0 78px; height:56px; padding:0; border:2px solid transparent; border-radius:8px; overflow:hidden; background:#eaf2fb; }
     .campaign-media-thumbnail.active { border-color:#003f88; }
@@ -96,7 +97,12 @@
     .campaign-card h2 { color:#003f88; font-size:1.25rem; }
     .campaign-card .btn { margin-top:auto; background:#003f88; border-color:#003f88; }
     .campaign-empty { padding:48px 24px; border-radius:14px; background:#fff; text-align:center; }
-    @media (max-width:767px) { .fundraiser-cover { height:240px; } .fundraiser-sidebar { position:static; } }
+    @media (max-width:767px) {
+        .fundraiser-cover { height:240px; }
+        .fundraiser-sidebar { position:static; }
+        .campaign-media-carousel,
+        .campaign-media-carousel img { height:clamp(280px, 75vw, 420px); }
+    }
 </style>
 @endpush
 
@@ -131,9 +137,17 @@
                                 'fallback' => true,
                             ]);
                         }
+                        if ($campaignVideoEmbedUrl) {
+                            $campaignSlides->push([
+                                'type' => 'embed',
+                                'url' => $campaignVideoEmbedUrl,
+                                'alt' => $campaign->title.' campaign video',
+                            ]);
+                        }
                     @endphp
                     @if($campaignSlides->isNotEmpty())
-                        <div id="campaignDetailCarousel" class="carousel slide campaign-media-carousel mb-4" data-bs-ride="carousel">
+                        <div id="campaignDetailCarousel" class="carousel slide campaign-media-carousel mb-4"
+                             data-bs-ride="false" data-bs-interval="false" aria-label="Campaign photos and video">
                             @if($campaignSlides->count() > 1)
                                 <div class="carousel-indicators">
                                     @foreach($campaignSlides as $slide)
@@ -146,7 +160,13 @@
                             <div class="carousel-inner h-100">
                                 @foreach($campaignSlides as $slide)
                                     <div class="carousel-item h-100 {{ $loop->first ? 'active' : '' }}">
-                                        @if($slide['type'] === 'video')
+                                        @if($slide['type'] === 'embed')
+                                            <iframe src="{{ $slide['url'] }}" title="{{ $slide['alt'] }}"
+                                                    loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+                                                    sandbox="allow-scripts allow-same-origin allow-presentation"
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                                    allowfullscreen></iframe>
+                                        @elseif($slide['type'] === 'video')
                                             <video src="{{ asset('storage/'.$slide['path']) }}" controls preload="metadata"></video>
                                         @else
                                             <img src="{{ isset($slide['fallback']) ? asset($slide['path']) : asset('storage/'.$slide['path']) }}"
@@ -174,6 +194,8 @@
                                         @if($slide['type'] === 'video')
                                             <video src="{{ asset('storage/'.$slide['path']) }}" muted preload="metadata"></video>
                                             <span class="video-icon"><i class="fas fa-play"></i></span>
+                                        @elseif($slide['type'] === 'embed')
+                                            <span class="video-icon"><i class="fas fa-play"></i></span>
                                         @else
                                             <img src="{{ isset($slide['fallback']) ? asset($slide['path']) : asset('storage/'.$slide['path']) }}"
                                                  onerror="this.onerror=null;this.src='{{ asset('assests/images/slide1.jpg') }}';" alt="">
@@ -182,20 +204,6 @@
                                 @endforeach
                             </div>
                         @endif
-                    @endif
-                    @if($campaignVideoEmbedUrl)
-                        <section class="mb-4" aria-labelledby="campaign-video-heading">
-                            <h2 class="h5 text-primary" id="campaign-video-heading">Campaign video</h2>
-                            <div class="campaign-video-frame">
-                                <iframe src="{{ $campaignVideoEmbedUrl }}"
-                                        title="{{ $campaign->title }} campaign video"
-                                        loading="lazy"
-                                        referrerpolicy="strict-origin-when-cross-origin"
-                                        sandbox="allow-scripts allow-same-origin allow-presentation"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                        allowfullscreen></iframe>
-                            </div>
-                        </section>
                     @endif
                     <div class="small text-uppercase text-secondary mb-2">
                         {{ $campaign->category?->name ?? 'Community project' }}

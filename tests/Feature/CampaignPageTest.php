@@ -194,6 +194,27 @@ class CampaignPageTest extends TestCase
         $this->assertNull(Campaign::videoEmbedUrlFor(['https://www.youtube.com/watch?v=dQw4w9WgXcQ']));
     }
 
+    public function test_campaign_video_is_available_as_a_slide_with_campaign_images(): void
+    {
+        $campaign = Campaign::create([
+            'title' => 'Campaign with video',
+            'slug' => 'campaign-with-video',
+            'goal_amount' => 10000,
+            'status' => 'published',
+            'visibility' => 'public',
+            'cover_media_path' => 'campaigns/cover.jpg',
+            'video_url' => 'https://youtu.be/dQw4w9WgXcQ',
+        ]);
+
+        $this->get(route('campaigns.index', ['campaign' => $campaign->slug]))
+            ->assertOk()
+            ->assertSee('aria-label="Campaign photos and video"', false)
+            ->assertSee('data-bs-ride="false" data-bs-interval="false"', false)
+            ->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', false)
+            ->assertSee('Show media 2', false)
+            ->assertDontSee('class="campaign-video-frame"', false);
+    }
+
     public function test_admin_can_create_update_and_clear_a_supported_campaign_video_url(): void
     {
         $formData = [
@@ -356,12 +377,21 @@ class CampaignPageTest extends TestCase
             'is_featured' => true,
         ]);
 
-        $this->get('/')
+        $homeResponse = $this->get('/');
+        $homeResponse
             ->assertOk()
             ->assertSee('data-campaign-url="' . $expectedCampaignUrl . '"', false)
             ->assertSee('src="' . asset('storage/campaigns/trisha.jpg') . '"', false)
             ->assertSee('src="' . asset('assests/images/slide1.jpg') . '"', false)
             ->assertSee('data-campaign-url="' . route('campaigns.index', ['campaign' => 'another-cause']) . '"', false);
+        $homeHtml = $homeResponse->getContent();
+        $heroEnd = strpos($homeHtml, '</section>', strpos($homeHtml, '<section class="slider">'));
+        $noticesStart = strpos($homeHtml, "id='notices'");
+        $socialBarStart = strpos($homeHtml, '<div class="social-bar">');
+        $this->assertNotFalse($heroEnd);
+        $this->assertNotFalse($noticesStart);
+        $this->assertNotFalse($socialBarStart);
+        $this->assertTrue($heroEnd < $noticesStart && $noticesStart < $socialBarStart);
 
         $this->get($expectedDonateUrl)
             ->assertOk()

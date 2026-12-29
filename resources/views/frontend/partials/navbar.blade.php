@@ -1,6 +1,8 @@
 <style>
 /* Scoped Navbar CSS to prevent breaking specific page styles while standardizing the navbar */
 .main-navbar {
+    position: relative;
+    z-index: 20;
     display: flex;
     justify-content: space-between;
     align-items: center;

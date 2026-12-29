@@ -39,6 +39,53 @@
     </div>
 </section>
 
+<!-- NOTICES SECTION -->
+<section class="notices container-fluid px-3 px-md-5 my-5" style="max-width: 1400px;" id='notices'>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="m-0" style="color: #003f88;"><i class="fas fa-bullhorn me-2" style="color: #003f88;"></i>Official Notices & Announcements</h2>
+    </div>
+
+    @if(!isset($notices) || $notices->isEmpty())
+        <div class="alert alert-info text-center shadow-sm">No official notices available at the moment.</div>
+    @else
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-hover align-middle mb-0" style="background:#fff;">
+                <thead style="background:#003f88; color:#fff;">
+                    <tr>
+                        <th style="width: 70px;" class="text-center">Sl. No.</th>
+                        <th style="width: 25%;">Notice Title</th>
+                        <th style="width: 45%;">Description</th>
+                        <th style="width: 120px;">Date</th>
+                        <th class="text-end" style="width: 170px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($notices as $notice)
+                        <tr>
+                            <td class="text-center fw-bold" style="color:#003f88;">{{ $loop->iteration }}</td>
+                            <td class="fw-semibold" style="color: #111;">{{ $notice->title }}</td>
+                            <td class="text-dark" style="line-height: 1.5; font-size: 14.5px;">{{ $notice->description ?: '-' }}</td>
+                            <td style="white-space: nowrap; color: #555;">{{ $notice->created_at ? $notice->created_at->format('d M Y') : '-' }}</td>
+                            <td class="text-end" style="white-space: nowrap;">
+                                @if($notice->file_path)
+                                    <a href="{{ route('notices.view', $notice->id) }}" target="_blank" class="btn btn-sm btn-outline-primary me-1" title="View PDF">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a href="{{ route('notices.download', $notice->id) }}" class="btn btn-sm btn-primary" title="Download PDF">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                @else
+                                    <span class="badge bg-secondary font-weight-normal" style="font-weight: 500;">Notice Text Only</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
+</section>
+
 <div class="social-bar">
     <a href="https://youtube.com/@suvabanifoundation?si=vvx08zGmsC5jKG9l" target="_blank" class="icon youtube">
         <i class="fab fa-youtube"></i>
@@ -87,53 +134,6 @@
         </div>
 
     </div>
-</section>
-
-<!-- NOTICES SECTION -->
-<section class="notices container-fluid px-3 px-md-5 my-5" style="max-width: 1400px;" id='notices'>
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="m-0" style="color: #003f88;"><i class="fas fa-bullhorn me-2" style="color: #003f88;"></i>Official Notices & Announcements</h2>
-    </div>
-
-    @if(!isset($notices) || $notices->isEmpty())
-        <div class="alert alert-info text-center shadow-sm">No official notices available at the moment.</div>
-    @else
-        <div class="table-responsive shadow-sm rounded">
-            <table class="table table-hover align-middle mb-0" style="background:#fff;">
-                <thead style="background:#003f88; color:#fff;">
-                    <tr>
-                        <th style="width: 70px;" class="text-center">Sl. No.</th>
-                        <th style="width: 25%;">Notice Title</th>
-                        <th style="width: 45%;">Description</th>
-                        <th style="width: 120px;">Date</th>
-                        <th class="text-end" style="width: 170px;">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($notices as $notice)
-                        <tr>
-                            <td class="text-center fw-bold" style="color:#003f88;">{{ $loop->iteration }}</td>
-                            <td class="fw-semibold" style="color: #111;">{{ $notice->title }}</td>
-                            <td class="text-dark" style="line-height: 1.5; font-size: 14.5px;">{{ $notice->description ?: '-' }}</td>
-                            <td style="white-space: nowrap; color: #555;">{{ $notice->created_at ? $notice->created_at->format('d M Y') : '-' }}</td>
-                            <td class="text-end" style="white-space: nowrap;">
-                                @if($notice->file_path)
-                                    <a href="{{ route('notices.view', $notice->id) }}" target="_blank" class="btn btn-sm btn-outline-primary me-1" title="View PDF">
-                                        <i class="fas fa-eye"></i> View
-                                    </a>
-                                    <a href="{{ route('notices.download', $notice->id) }}" class="btn btn-sm btn-primary" title="Download PDF">
-                                        <i class="fas fa-download"></i> Download
-                                    </a>
-                                @else
-                                    <span class="badge bg-secondary font-weight-normal" style="font-weight: 500;">Notice Text Only</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    @endif
 </section>
 
 <section class="home-video py-5 bg-light">

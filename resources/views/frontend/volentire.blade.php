@@ -87,29 +87,41 @@
                     </div>
                     <div class="col-md-4">
                         <label for="aadharFront" class="form-label">Aadhaar card — front side <span class="text-danger">*</span></label>
-                        <input id="aadharFront" type="file" name="aadhar_front" class="form-control" accept="image/jpeg,image/png,image/webp" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="aadharFrontPreview" required>
+                        <label for="aadharFront" class="form-label small d-block mb-1">Choose from gallery</label>
+                        <input id="aadharFront" type="file" name="aadhar_front" class="form-control" accept="image/jpeg,image/png,image/webp" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="aadharFrontPreview" data-upload-choice="aadhar-front">
+                        <label for="aadharFrontCamera" class="form-label small d-block mt-2 mb-1">Take a photo</label>
+                        <input id="aadharFrontCamera" type="file" name="aadhar_front_camera" class="form-control" accept="image/jpeg,image/png,image/webp" capture="environment" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="aadharFrontPreview" data-upload-choice="aadhar-front">
                         <img id="aadharFrontPreview" class="img-thumbnail mt-2 d-none" alt="Aadhaar front preview" style="max-height:160px;">
                         <small class="form-text text-muted">JPG, PNG or WEBP; up to 5 MB.</small>
                         @error('aadhar_front') <small class="text-danger d-block">{{ $message }}</small> @enderror
+                        @error('aadhar_front_camera') <small class="text-danger d-block">{{ $message }}</small> @enderror
                     </div>
                     <div class="col-md-4">
                         <label for="aadharBack" class="form-label">Aadhaar card — back side <span class="text-danger">*</span></label>
-                        <input id="aadharBack" type="file" name="aadhar_back" class="form-control" accept="image/jpeg,image/png,image/webp" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="aadharBackPreview" required>
+                        <label for="aadharBack" class="form-label small d-block mb-1">Choose from gallery</label>
+                        <input id="aadharBack" type="file" name="aadhar_back" class="form-control" accept="image/jpeg,image/png,image/webp" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="aadharBackPreview" data-upload-choice="aadhar-back">
+                        <label for="aadharBackCamera" class="form-label small d-block mt-2 mb-1">Take a photo</label>
+                        <input id="aadharBackCamera" type="file" name="aadhar_back_camera" class="form-control" accept="image/jpeg,image/png,image/webp" capture="environment" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="aadharBackPreview" data-upload-choice="aadhar-back">
                         <img id="aadharBackPreview" class="img-thumbnail mt-2 d-none" alt="Aadhaar back preview" style="max-height:160px;">
                         <small class="form-text text-muted">JPG, PNG or WEBP; up to 5 MB.</small>
                         @error('aadhar_back') <small class="text-danger d-block">{{ $message }}</small> @enderror
+                        @error('aadhar_back_camera') <small class="text-danger d-block">{{ $message }}</small> @enderror
                     </div>
                     <div class="col-md-4">
                         <label for="volunteerPanCard" class="form-label">PAN card <span class="text-danger">*</span></label>
-                        <input id="volunteerPanCard" type="file" name="pan_card" class="form-control" accept=".jpg,.jpeg,.png,.pdf" data-accepted-types="image/jpeg,image/png,application/pdf" required>
+                        <label for="volunteerPanCard" class="form-label small d-block mb-1">Choose image or PDF from gallery</label>
+                        <input id="volunteerPanCard" type="file" name="pan_card" class="form-control" accept=".jpg,.jpeg,.png,.pdf" data-accepted-types="image/jpeg,image/png,application/pdf" data-upload-choice="pan-card">
+                        <label for="volunteerPanCardCamera" class="form-label small d-block mt-2 mb-1">Take a photo</label>
+                        <input id="volunteerPanCardCamera" type="file" name="pan_card_camera" class="form-control" accept="image/jpeg,image/png,image/webp" capture="environment" data-accepted-types="image/jpeg,image/png,image/webp" data-upload-choice="pan-card">
                         @error('pan_card') <small class="text-danger">{{ $message }}</small> @enderror
+                        @error('pan_card_camera') <small class="text-danger">{{ $message }}</small> @enderror
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Profile photograph <span class="text-danger">*</span></label>
                         <label for="volunteerImage" class="form-label small d-block mb-1">Choose from gallery</label>
-                        <input id="volunteerImage" type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/webp" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="volunteerImagePreview" data-profile-photo-choice>
+                        <input id="volunteerImage" type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/webp" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="volunteerImagePreview" data-upload-choice="profile-photo">
                         <label for="volunteerImageCamera" class="form-label small d-block mt-2 mb-1">Take a photo</label>
-                        <input id="volunteerImageCamera" type="file" name="image_camera" class="form-control" accept="image/jpeg,image/png,image/webp" capture="environment" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="volunteerImagePreview" data-profile-photo-choice>
+                        <input id="volunteerImageCamera" type="file" name="image_camera" class="form-control" accept="image/jpeg,image/png,image/webp" capture="environment" data-accepted-types="image/jpeg,image/png,image/webp" data-preview="volunteerImagePreview" data-upload-choice="profile-photo">
                         <img id="volunteerImagePreview" class="img-thumbnail mt-2 d-none" alt="Profile photo preview" style="max-height:160px;">
                         <small class="form-text text-muted d-block">Choose either option; JPG, PNG or WEBP, up to 5 MB.</small>
                         @error('image') <small class="text-danger">{{ $message }}</small> @enderror
@@ -173,18 +185,25 @@
 
 @push('scripts')
 <script>
+const volunteerPreviewUrls = new Map();
 document.querySelectorAll('#volunteerInquiryPanel input[type="file"]').forEach(input => {
-    let previewUrl = null;
     input.addEventListener('change', () => {
         input.setCustomValidity('');
         const file = input.files[0];
         const preview = document.getElementById(input.dataset.preview);
-        if (file && input.hasAttribute('data-profile-photo-choice')) {
-            document.querySelectorAll('[data-profile-photo-choice]').forEach(otherInput => {
-                if (otherInput !== input) otherInput.value = '';
+        if (file && input.dataset.uploadChoice) {
+            document.querySelectorAll('[data-upload-choice]').forEach(otherInput => {
+                if (otherInput !== input && otherInput.dataset.uploadChoice === input.dataset.uploadChoice) {
+                    otherInput.value = '';
+                    otherInput.setCustomValidity('');
+                }
             });
         }
-        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        const previewKey = input.dataset.preview;
+        if (previewKey && volunteerPreviewUrls.has(previewKey)) {
+            URL.revokeObjectURL(volunteerPreviewUrls.get(previewKey));
+            volunteerPreviewUrls.delete(previewKey);
+        }
 
         if (file && !input.dataset.acceptedTypes.split(',').includes(file.type)) {
             input.setCustomValidity('Choose a file in one of the accepted formats.');
@@ -194,13 +213,13 @@ document.querySelectorAll('#volunteerInquiryPanel input[type="file"]').forEach(i
 
         if (preview) {
             if (file && file.type.startsWith('image/')) {
-                previewUrl = URL.createObjectURL(file);
+                const previewUrl = URL.createObjectURL(file);
+                volunteerPreviewUrls.set(previewKey, previewUrl);
                 preview.src = previewUrl;
                 preview.classList.remove('d-none');
             } else {
                 preview.removeAttribute('src');
                 preview.classList.add('d-none');
-                previewUrl = null;
             }
         }
     });

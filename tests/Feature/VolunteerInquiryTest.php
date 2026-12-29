@@ -132,6 +132,57 @@ class VolunteerInquiryTest extends TestCase
         Storage::disk('local')->assertExists($inquiry->image_path);
     }
 
+    public function test_camera_captures_can_be_used_for_aadhaar_pan_and_profile_photos(): void
+    {
+        Storage::fake('local');
+
+        $this->post(route('volunteer_inquiries.store'), [
+            'name' => 'Camera Volunteer',
+            'mobile_no' => '9876543210',
+            'alt_mobile_no' => '9876543211',
+            'email' => 'camera-documents@example.test',
+            'address' => 'Kolkatta',
+            'pin_code' => '700154',
+            'aadhar_front_camera' => $this->uploadedImage('front-camera.jpg'),
+            'aadhar_back_camera' => $this->uploadedImage('back-camera.jpg'),
+            'pan_card_camera' => $this->uploadedImage('pan-camera.jpg'),
+            'image_camera' => $this->uploadedImage('profile-camera.jpg'),
+        ])->assertRedirect(route('volunteers'));
+
+        $inquiry = \App\Models\VolunteerInquiry::firstOrFail();
+        Storage::disk('local')->assertExists($inquiry->aadhar_front_path);
+        Storage::disk('local')->assertExists($inquiry->aadhar_back_path);
+        Storage::disk('local')->assertExists($inquiry->pan_card_path);
+        Storage::disk('local')->assertExists($inquiry->image_path);
+    }
+
+    public function test_public_inquiry_form_offers_camera_and_gallery_uploads(): void
+    {
+        Schema::create('volunteers', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('designation')->nullable();
+            $table->string('profile_pic')->nullable();
+            $table->timestamps();
+        });
+        Schema::create('notices', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->text('description')->nullable();
+            $table->string('file_path')->nullable();
+            $table->timestamps();
+        });
+
+        $this->get(route('volunteers'))
+            ->assertOk()
+            ->assertSee('name="_token"', false)
+            ->assertSee('name="aadhar_front_camera"', false)
+            ->assertSee('name="aadhar_back_camera"', false)
+            ->assertSee('name="pan_card_camera"', false)
+            ->assertSee('name="image_camera"', false)
+            ->assertSee('capture="environment"', false);
+    }
+
     public function test_volunteer_admin_routes_require_admin_authentication(): void
     {
         $this->get(route('dashboard.volunteers'))
