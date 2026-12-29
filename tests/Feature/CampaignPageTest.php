@@ -209,9 +209,10 @@ class CampaignPageTest extends TestCase
         $this->get(route('campaigns.index', ['campaign' => $campaign->slug]))
             ->assertOk()
             ->assertSee('aria-label="Campaign photos and video"', false)
-            ->assertSee('data-bs-ride="false" data-bs-interval="false"', false)
+            ->assertSee('data-campaign-media-slider', false)
+            ->assertSee('data-media-next', false)
+            ->assertSee('data-media-index="1"', false)
             ->assertSee('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', false)
-            ->assertSee('Show media 2', false)
             ->assertDontSee('class="campaign-video-frame"', false);
     }
 

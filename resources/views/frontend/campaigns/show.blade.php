@@ -66,31 +66,44 @@
     .fundraiser-cover { width:100%; height:380px; object-fit:cover; border-radius:18px; }
     .fundraiser-sidebar { position:sticky; top:20px; }
     .fundraiser-progress { height:10px; }
-    .campaign-media-carousel,
-    .campaign-media-carousel img { height:clamp(300px, 52vw, 560px); }
-    .campaign-media-carousel { border-radius:16px; overflow:hidden; background:#dce8f4; }
-    .campaign-media-carousel img { width:100%; object-fit:cover; background:#dce8f4; }
-    .campaign-media-carousel video { width:100%; height:100%; object-fit:contain; background:#102b46; }
-    .campaign-media-carousel iframe { width:100%; height:100%; border:0; background:#102b46; }
-    .campaign-media-carousel .carousel-indicators [data-bs-target] {
-        width:26px;
-        height:5px;
-        background-color:#003f88;
-        opacity:.65;
+    .campaign-media-viewer {
+        position:relative;
+        height:clamp(320px, 42vw, 560px);
+        min-height:320px;
+        overflow:hidden;
+        border-radius:16px;
+        background:#dce8f4;
     }
-    .campaign-media-carousel .carousel-indicators .active { opacity:1; }
-    .campaign-media-carousel .carousel-control-prev,
-    .campaign-media-carousel .carousel-control-next {
+    .campaign-media-stage,
+    .campaign-media-slide { width:100%; height:100%; }
+    .campaign-media-slide { display:none; }
+    .campaign-media-slide.is-active { display:block; }
+    .campaign-media-slide img,
+    .campaign-media-slide video,
+    .campaign-media-slide iframe { display:block; width:100%; height:100%; border:0; }
+    .campaign-media-slide img { object-fit:cover; background:#dce8f4; }
+    .campaign-media-slide video { object-fit:contain; background:#102b46; }
+    .campaign-media-slide iframe { background:#102b46; }
+    .campaign-media-control {
+        position:absolute;
         top:50%;
-        bottom:auto;
+        z-index:2;
+        display:grid;
         width:52px;
         height:52px;
-        margin:0 12px;
+        padding:0;
+        place-items:center;
         transform:translateY(-50%);
+        border:0;
         border-radius:50%;
         background:rgba(0,43,92,.86);
-        opacity:1;
+        color:#fff;
+        font-size:1.5rem;
     }
+    .campaign-media-control:hover,
+    .campaign-media-control:focus-visible { background:#003f88; color:#fff; }
+    .campaign-media-control-prev { left:12px; }
+    .campaign-media-control-next { right:12px; }
     .campaign-media-thumbnails { display:flex; gap:8px; overflow-x:auto; padding:2px 0 4px; }
     .campaign-media-thumbnail { flex:0 0 100px; height:72px; padding:0; border:2px solid #c8d8e9; border-radius:8px; overflow:hidden; background:#dce8f4; }
     .campaign-media-thumbnail.active { border:3px solid #003f88; }
@@ -119,8 +132,7 @@
     @media (max-width:767px) {
         .fundraiser-cover { height:240px; }
         .fundraiser-sidebar { position:static; }
-        .campaign-media-carousel,
-        .campaign-media-carousel img { height:clamp(280px, 75vw, 420px); }
+        .campaign-media-viewer { height:clamp(320px, 85vw, 420px); }
     }
 </style>
 @endpush
@@ -165,20 +177,12 @@
                         }
                     @endphp
                     @if($campaignSlides->isNotEmpty())
-                        <div id="campaignDetailCarousel" class="carousel slide campaign-media-carousel mb-4"
-                             data-bs-ride="false" data-bs-interval="false" aria-label="Campaign photos and video">
-                            @if($campaignSlides->count() > 1)
-                                <div class="carousel-indicators">
-                                    @foreach($campaignSlides as $slide)
-                                        <button type="button" data-bs-target="#campaignDetailCarousel"
-                                                data-bs-slide-to="{{ $loop->index }}" class="{{ $loop->first ? 'active' : '' }}"
-                                                aria-label="Slide {{ $loop->iteration }}"></button>
-                                    @endforeach
-                                </div>
-                            @endif
-                            <div class="carousel-inner h-100">
+                        <div class="campaign-media-viewer mb-3" data-campaign-media-slider
+                             role="region" aria-label="Campaign photos and video">
+                            <div class="campaign-media-stage">
                                 @foreach($campaignSlides as $slide)
-                                    <div class="carousel-item h-100 {{ $loop->first ? 'active' : '' }}">
+                                    <div class="campaign-media-slide {{ $loop->first ? 'is-active' : '' }}"
+                                         data-media-slide @if(!$loop->first) hidden @endif>
                                         @if($slide['type'] === 'embed')
                                             <iframe src="{{ $slide['url'] }}" title="{{ $slide['alt'] }}"
                                                     loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
@@ -196,19 +200,23 @@
                                 @endforeach
                             </div>
                             @if($campaignSlides->count() > 1)
-                                <button class="carousel-control-prev" type="button" data-bs-target="#campaignDetailCarousel" data-bs-slide="prev">
-                                    <span class="carousel-control-prev-icon"></span><span class="visually-hidden">Previous</span>
+                                <button class="campaign-media-control campaign-media-control-prev" type="button"
+                                        data-media-previous aria-label="Previous campaign media">
+                                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
                                 </button>
-                                <button class="carousel-control-next" type="button" data-bs-target="#campaignDetailCarousel" data-bs-slide="next">
-                                    <span class="carousel-control-next-icon"></span><span class="visually-hidden">Next</span>
+                                <button class="campaign-media-control campaign-media-control-next" type="button"
+                                        data-media-next aria-label="Next campaign media">
+                                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
                                 </button>
                             @endif
                         </div>
                         @if($campaignSlides->count() > 1)
                             <div class="campaign-media-thumbnails" aria-label="Campaign media thumbnails">
                                 @foreach($campaignSlides as $slide)
-                                    <button type="button" class="campaign-media-thumbnail position-relative {{ $loop->first ? 'active' : '' }}"
-                                            data-bs-target="#campaignDetailCarousel" data-bs-slide-to="{{ $loop->index }}"
+                                    <button type="button"
+                                            class="campaign-media-thumbnail position-relative {{ $loop->first ? 'active' : '' }}"
+                                            data-media-index="{{ $loop->index }}"
+                                            aria-pressed="{{ $loop->first ? 'true' : 'false' }}"
                                             aria-label="Show media {{ $loop->iteration }}">
                                         @if($slide['type'] === 'video')
                                             <video src="{{ asset('storage/'.$slide['path']) }}" muted preload="metadata"></video>
@@ -386,9 +394,30 @@
 
 @push('scripts')
 <script>
-document.getElementById('campaignDetailCarousel')?.addEventListener('slid.bs.carousel', event => {
-    document.querySelectorAll('.campaign-media-thumbnail').forEach((thumbnail, index) => {
-        thumbnail.classList.toggle('active', index === event.to);
+document.querySelectorAll('[data-campaign-media-slider]').forEach(slider => {
+    const slides = Array.from(slider.querySelectorAll('[data-media-slide]'));
+    const thumbnails = Array.from(slider.parentElement.querySelectorAll('[data-media-index]'));
+    if (slides.length < 2) return;
+
+    let activeIndex = Math.max(0, slides.findIndex(slide => slide.classList.contains('is-active')));
+    const showSlide = index => {
+        activeIndex = (index + slides.length) % slides.length;
+        slides.forEach((slide, slideIndex) => {
+            const isActive = slideIndex === activeIndex;
+            slide.hidden = !isActive;
+            slide.classList.toggle('is-active', isActive);
+        });
+        thumbnails.forEach((thumbnail, slideIndex) => {
+            const isActive = slideIndex === activeIndex;
+            thumbnail.classList.toggle('active', isActive);
+            thumbnail.setAttribute('aria-pressed', String(isActive));
+        });
+    };
+
+    slider.querySelector('[data-media-previous]')?.addEventListener('click', () => showSlide(activeIndex - 1));
+    slider.querySelector('[data-media-next]')?.addEventListener('click', () => showSlide(activeIndex + 1));
+    thumbnails.forEach(thumbnail => {
+        thumbnail.addEventListener('click', () => showSlide(Number(thumbnail.dataset.mediaIndex)));
     });
 });
 </script>

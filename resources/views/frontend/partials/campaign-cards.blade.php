@@ -3,9 +3,11 @@
     .campaigns-home { padding: 1.5rem 0 2.25rem; }
     .campaigns-home-card { border:0; border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 6px 20px rgba(0,43,92,.12); transition:transform .2s ease, box-shadow .2s ease; }
     .campaigns-home-card:hover { transform:translateY(-4px); box-shadow:0 12px 28px rgba(0,43,92,.18); }
-    .campaigns-home-media, .campaigns-home-media img { height:215px; }
-    .campaigns-home-media { background:#eaf2fb; }
-    .campaigns-home-media img { width:100%; object-fit:cover; }
+    .campaigns-home-media, .campaigns-home-media img { height:260px; }
+    .campaigns-home-media { position:relative; overflow:hidden; background:#eaf2fb; }
+    .campaigns-home-media .carousel-inner,
+    .campaigns-home-media .carousel-item { height:100%; }
+    .campaigns-home-media img { display:block; width:100%; height:100%; object-fit:cover; }
     .campaigns-home-badge { position:absolute; z-index:2; top:0; right:0; padding:.55rem .8rem; border-radius:0 0 0 16px; background:#f74355; color:#fff; font-size:.75rem; font-weight:700; }
     .campaigns-home-card .card-body { padding:1.1rem 1.15rem 1rem; }
     .campaigns-home-card h3 { color:#002b5c; line-height:1.3; }
